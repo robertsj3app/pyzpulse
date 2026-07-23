@@ -2,6 +2,7 @@
 
 import json
 import os
+import re
 import time
 from pyzpulse.dataclasses import (
     Info, Encumbrance, Health, Protection, Clothing,
@@ -14,7 +15,7 @@ from typing import Self, Optional, Union
 from pathlib import Path
 
 FileDescriptorOrPath = Union[int, str, bytes, os.PathLike[str], os.PathLike[bytes]]
-DEFAULT_PATH = Path.home() / 'Zomboid' / 'Lua' / 'PZ_Pulse' / 'data.json'
+DEFAULT_PATH = Path.home() / 'Zomboid' / 'Lua' / 'PZ_Pulse' / 'data.js'
     
 class CharacterPulse:
     '''
@@ -133,44 +134,54 @@ class CharacterPulse:
         
     def read_pulse(self: Self, filepath: FileDescriptorOrPath):
         '''
-        Loads and parses the PZ Pulse data.json file exported by the PZ Pulse backend.
-        Updates instance attributes with the new data. 
-        
+        Loads and parses the PZ Pulse export file, whether it is a JSON payload or a
+        browser script containing window.PZ_DATA.
+        Updates instance attributes with the new data.
+
         Args:
             filepath (str):
                 The file path that PZ Pulse is configured to write its data to.
-        
+
         Returns:
-            None     
+            None
         '''
         try:
-            with open(filepath, 'r') as file:
-                data = json.load(file)
-                (
-                    self.interval,
-                    self.info, 
-                    self.encumbrance, 
-                    self.health, 
-                    self.protection, 
-                    self.clothing,
-                    self.weapon,
-                    self.quickload,
-                    self.bodytemp,
-                    self.needs,
-                    self.moodles,
-                    self.skills,
-                    self.nutrition
-                ) = self._parse_pulse(data)
+            with open(filepath, 'r', encoding='utf-8') as file:
+                content = file.read()
+
+            if 'window.PZ_DATA' in content:
+                match = re.search(r'window\.PZ_DATA\s*=\s*(\{.*?\})\s*;', content, re.S)
+                if match is None:
+                    raise ValueError('Could not locate window.PZ_DATA in the supplied script file.')
+                data = json.loads(match.group(1))
+            else:
+                data = json.loads(content)
+
+            (
+                self.interval,
+                self.info,
+                self.encumbrance,
+                self.health,
+                self.protection,
+                self.clothing,
+                self.weapon,
+                self.quickload,
+                self.bodytemp,
+                self.needs,
+                self.moodles,
+                self.skills,
+                self.nutrition
+            ) = self._parse_pulse(data)
         except Exception as e:
             raise
 
     def _get_pulse(self: Self, filepath: FileDescriptorOrPath, interval: int):
         """
-        Returns a daemon Thread configured to read the PZ Pulse data.json at regular intervals.
+        Returns a daemon Thread configured to read the PZ Pulse data.js at regular intervals.
 
         Args:
             filepath (str): 
-                The path to the JSON file containing pulse data.
+                The path to the JS file containing pulse data.
             interval (int): 
                 The time interval (in seconds) between reads.
                 
