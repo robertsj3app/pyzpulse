@@ -113,12 +113,12 @@ class Info:
     professionTex: str
     weight: int
     weightTrend: str
-    weightTrait: str
-    weightTraitTex: str
     traits: list[Trait]
     favWeapon: str
     zombieKills: int
     timeSurvived: str
+    weightTrait: str = None
+    weightTraitTex: str = None
 
     __DAY_FACTORS: ClassVar[dict] = {
         "year": 365,

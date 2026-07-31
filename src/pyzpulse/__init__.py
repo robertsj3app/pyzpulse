@@ -1,4 +1,4 @@
-from pyzpulse.pulse import CharacterPulse, DEFAULT_PATH
+from pyzpulse.pulse import Pulse, DEFAULT_PATH
 
 __all__ = [
     'DEFAULT_PATH',
