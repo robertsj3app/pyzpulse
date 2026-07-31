@@ -43,55 +43,12 @@ class Pulse(Generic[S]):
         self.heartbeat.start()
         self._callbacks: list[Callable[[Pulse], None]] = []
 
-    def on_update(self: Self, func: Callable[['Pulse'], None]):
+    def on_update(self: Self, func: Callable[['Pulse[S]'], None]):
+        '''
+        Register func as a callback that fires every time the data file is re-read.
+        '''
         self._callbacks.append(func)
         return func
-        
-    # @staticmethod
-    # def _parse_pulse(data: dict) -> tuple[
-    #         int, Info, Encumbrance, Health, Protection, Clothing, Weapon, Quickload, BodyTemp,
-    #         list[Need], list[Moodle], Skills, Nutrition
-    #     ]:
-    #     '''
-    #     Reads the PZ Pulse data format and parses it into strongly typed dataclasses.
-        
-    #     Args:
-    #         data (dict): 
-    #             dictionary object extracted from PZ Pulse data.json file.
-            
-    #     Returns:
-    #         out (tuple): 
-    #             A tuple of dataclasses corresponding to the various character stats.
-    #     '''
-    #     interval = data['interval'] / 1000 # We use time.sleep which is seconds, PZ Pulse uses milliseconds
-    #     info = from_dict(data_class=Info, data=data['info'])
-    #     encumbrance = from_dict(data_class=Encumbrance, data=data['encumbrance'])
-    #     health = from_dict(data_class=Health, data=data['health'])
-    #     protection = from_dict(data_class=Protection, data=data['protection'])
-    #     clothing = from_dict(data_class=Clothing, data=data['clothing'])
-    #     weapon = from_dict(data_class=Weapon, data=data['weapon'])
-    #     quickload = from_dict(data_class=Quickload, data=data['quickload'])    
-    #     bodytemp = from_dict(data_class=BodyTemp, data=data['bodytemp'])
-    #     needs = [from_dict(data_class=Need, data=d) for d in data['needs']]
-    #     moodles = [from_dict(data_class=Moodle, data=d) for d in data['moodles']]
-    #     skills = Skills.from_dict(data['skills']['order'], data['skills']['groups'])
-    #     nutrition = from_dict(data_class=Nutrition, data=data['nutrition'])
-            
-    #     return (
-    #         interval,
-    #         info,
-    #         encumbrance,
-    #         health,
-    #         protection,
-    #         clothing,
-    #         weapon,
-    #         quickload,
-    #         bodytemp,
-    #         needs,
-    #         moodles,
-    #         skills,
-    #         nutrition
-    #     )
         
     def read_pulse(self: Self, filepath: FileDescriptorOrPath):
         '''
