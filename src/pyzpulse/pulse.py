@@ -46,9 +46,11 @@ class Pulse(Generic[S]):
         self.heartbeat.start()
 
     def stop(self: Self) -> None:
-        """Stop the background heartbeat thread gracefully."""
+        '''
+        Stop the background heartbeat thread gracefully.
+        '''
         self._stop_event.set()
-        if getattr(self, "heartbeat", None) is not None and self.heartbeat.is_alive():
+        if self.heartbeat is not None and self.heartbeat.is_alive():
             self.heartbeat.join(timeout=2)
 
     def on_update(self: Self, func: Callable[['Pulse[S]'], None]):
