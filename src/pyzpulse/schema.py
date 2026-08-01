@@ -57,13 +57,17 @@ class PZPulseSchema(ABC, metaclass=PZPulseSchemaMeta):
     Attributes:
         interval (int):
             The interval, in milliseconds, between syncs to the data file
+        info (Info):
+            Base information about the character, such as sex, name, weight, traits, etc.
     '''
 
     interval: int
+    info: Info
 
     @abstractmethod
     def parse_pulse(self:Self, data: dict):
         self.interval = data['interval'] / 1000
+        self.info = from_dict(data_class=Info, data=data['info'])
 
 
 class DefaultSchema(PZPulseSchema):
@@ -71,8 +75,6 @@ class DefaultSchema(PZPulseSchema):
     The base data schema provided with standard PZ Pulse
     
     Attributes:
-        info (Info):
-            Base information about the character, such as sex, name, weight, traits, etc.
         encumbrance (Encumbrance):
             Information about the character's current load, max capacity, and overload status.
         health (Health):
@@ -97,7 +99,6 @@ class DefaultSchema(PZPulseSchema):
             Information about the character's calories, fat, protein, and carbs.
     '''
     
-    info: Info
     encumbrance: Encumbrance
     health: Health
     protection: Protection
@@ -110,7 +111,6 @@ class DefaultSchema(PZPulseSchema):
     skills: Skills
     
     def parse_pulse(self: Self, data: dict):
-        self.info = from_dict(data_class=Info, data=data['info'])
         self.encumbrance = from_dict(data_class=Encumbrance, data=data['encumbrance'])
         self.health = from_dict(data_class=Health, data=data['health'])
         self.protection = from_dict(data_class=Protection, data=data['protection'])

@@ -3,7 +3,7 @@ import os
 import re
 import time
 from pyzpulse.schema import PZPulseSchema, DefaultSchema, SchemaPath
-from threading import Thread
+from threading import Thread, Event
 from typing import Self, Optional, Union, Callable, Generic, TypeVar, Any
 from pathlib import Path
 
@@ -36,6 +36,7 @@ class Pulse(Generic[S]):
                 menu in-game, so that is used if a custom interval is not specified.
         '''
         self.data = schema()
+        self._stop_event = Event()
         self._callbacks: list[Callable[[Pulse], None]] = []
         self._change_callbacks: list[tuple[SchemaPath, Callable[[Pulse, Any, Any], None]]] = []
         self.read_pulse(filepath)
@@ -43,6 +44,12 @@ class Pulse(Generic[S]):
             self.data.interval = interval / 1000
         self.heartbeat = self._get_pulse(filepath, self.data.interval)
         self.heartbeat.start()
+
+    def stop(self: Self) -> None:
+        """Stop the background heartbeat thread gracefully."""
+        self._stop_event.set()
+        if getattr(self, "heartbeat", None) is not None and self.heartbeat.is_alive():
+            self.heartbeat.join(timeout=2)
 
     def on_update(self: Self, func: Callable[['Pulse[S]'], None]):
         '''
@@ -142,10 +149,17 @@ class Pulse(Generic[S]):
                 The file reader daemon.
         """
         def heartbeat():
-            while True:
-                self.read_pulse(filepath)
-                for func in self._callbacks:
-                    func(self)
+            while not self._stop_event.is_set():
+                try:
+                    self.read_pulse(filepath)
+                    for func in self._callbacks:
+                        func(self)
+                except FileNotFoundError:
+                    pass
+                except Exception:
+                    pass
+                if self._stop_event.is_set():
+                    break
                 time.sleep(interval)
 
         return Thread(target=heartbeat, daemon=True)
@@ -155,3 +169,9 @@ class Pulse(Generic[S]):
 
     def __repr__(self: Self):
         return str(self)
+
+    def __del__(self):
+        try:
+            self.stop()
+        except Exception:
+            pass

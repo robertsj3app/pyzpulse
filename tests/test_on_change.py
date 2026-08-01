@@ -63,6 +63,7 @@ class PulseCallbackTests(unittest.TestCase):
             self.assertEqual(calls[0][1], 0.8)
             self.assertEqual(calls[0][2], 0.9)
         finally:
+            pulse.stop()
             path.unlink(missing_ok=True)
 
     def test_on_change_fires_for_nested_schema_object_updates(self):
@@ -114,6 +115,7 @@ class PulseCallbackTests(unittest.TestCase):
             self.assertEqual(calls[0][1].status, "good")
             self.assertEqual(calls[0][2].status, "injured")
         finally:
+            pulse.stop()
             path.unlink(missing_ok=True)
 
     def test_on_change_rejects_paths_from_the_wrong_schema(self):
@@ -154,6 +156,7 @@ class PulseCallbackTests(unittest.TestCase):
                 def on_wrong_schema_change(current_pulse, old_value, new_value):
                     pass
         finally:
+            pulse.stop()
             path.unlink(missing_ok=True)
 
 
