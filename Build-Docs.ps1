@@ -1,0 +1,1 @@
+pdoc --docformat google ./src/pyzpulse -o ./docs

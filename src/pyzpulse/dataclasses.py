@@ -1,3 +1,11 @@
+'''
+Structured dataclasses that model the data exported by PZ Pulse.
+
+These classes provide a typed representation of character info, health,
+encumbrance, equipment, needs, skills, and other values surfaced by the
+PZ Pulse mod so that Python applications can consume them directly.
+'''
+
 from dataclasses import dataclass, fields, is_dataclass
 from typing import Optional, Any, ClassVar, Self
 from dacite import from_dict
@@ -8,6 +16,11 @@ import re
 
 
 def pretty_dataclass(cls=None, /, **kwargs):
+    '''
+    Extends base @dataclass decorator with additional pretty-printing logic.
+    Allows for dataclasses in this module to be dumped directly into repl
+    with no additional formatting requirements and be somewhat readable.
+    '''
     if cls is None:
         return lambda wrapped_cls: pretty_dataclass(wrapped_cls, **kwargs)
 
@@ -55,7 +68,6 @@ def pretty_dataclass(cls=None, /, **kwargs):
     cls.__str__ = __str__
     cls.__repr__ = __str__
     return cls
-
 
 @pretty_dataclass(frozen=True)
 class Trait:

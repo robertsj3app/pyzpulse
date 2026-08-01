@@ -1,3 +1,11 @@
+'''
+Schema definitions and callback path support for PZ Pulse data.
+
+This module contains the abstract base class used by Pulse instances to parse
+exported PZ Pulse payloads, along with the built-in DefaultSchema and the
+SchemaPath helper used for registering path-based change callbacks.
+'''
+
 from abc import ABC, abstractmethod, ABCMeta
 from pyzpulse.dataclasses import (
     Info, Encumbrance, Health, Protection, Clothing,
@@ -9,8 +17,10 @@ from dacite import from_dict
 
 
 class SchemaPath:
-    """Represents a path into a schema instance for change tracking."""
-
+    '''
+    Represents a path into a schema instance for change tracking.
+    '''
+    
     def __init__(self, parts: tuple[str, ...], schema_type: type | None = None):
         self.parts = parts
         self.schema_type = schema_type
@@ -29,6 +39,10 @@ class SchemaPath:
 
 
 class PZPulseSchemaMeta(ABCMeta):
+    '''
+    Metaclass that allows schema classes to expose attribute paths via attribute access.
+    '''
+    
     def __getattr__(cls, name: str) -> SchemaPath:
         if name.startswith('__'):
             raise AttributeError(name)
