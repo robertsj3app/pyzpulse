@@ -35,7 +35,8 @@ class Pulse(Generic[S]):
                 The interval, in milliseconds, between syncs to the data file. The data file provides an interval that is set from the mod settings
                 menu in-game, so that is used if a custom interval is not specified.
         '''
-        self.data = schema()
+        self.schema = schema
+        self.data = self.schema()
         self._stop_event = Event()
         self._callbacks: list[Callable[[Pulse], None]] = []
         self._change_callbacks: list[tuple[SchemaPath, Callable[[Pulse, Any, Any], None]]] = []

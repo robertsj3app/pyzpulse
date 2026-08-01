@@ -4,14 +4,13 @@ Prints a simple message whenever a zombie is killed.
 '''
 
 from pyzpulse import Pulse
-from pyzpulse.schema import DefaultSchema
 from time import sleep
 import signal
 import sys
 
 p = Pulse()
 
-@p.on_change(DefaultSchema.info.zombieKills)
+@p.on_change(p.schema.info.zombieKills)
 def celebrate(pulse: Pulse, old: int, new: int):
     print("Yay!")
 
