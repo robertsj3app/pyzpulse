@@ -1,13 +1,41 @@
-from abc import ABC, abstractmethod
+from abc import ABC, abstractmethod, ABCMeta
 from pyzpulse.dataclasses import (
     Info, Encumbrance, Health, Protection, Clothing,
     Weapon, Quickload, BodyTemp, Need, Moodle, 
     Skills, Nutrition
 )
-from typing import Self
+from typing import Self, Any
 from dacite import from_dict
 
-class PZPulseSchema(ABC):
+
+class SchemaPath:
+    """Represents a path into a schema instance for change tracking."""
+
+    def __init__(self, parts: tuple[str, ...], schema_type: type | None = None):
+        self.parts = parts
+        self.schema_type = schema_type
+
+    def __getattr__(self, attr: str) -> 'SchemaPath':
+        return SchemaPath(self.parts + (attr,), self.schema_type)
+
+    def resolve(self, schema: Any) -> Any:
+        value = schema
+        for part in self.parts:
+            value = getattr(value, part)
+        return value
+
+    def __repr__(self) -> str:
+        return '.'.join(self.parts)
+
+
+class PZPulseSchemaMeta(ABCMeta):
+    def __getattr__(cls, name: str) -> SchemaPath:
+        if name.startswith('__'):
+            raise AttributeError(name)
+        return SchemaPath((name,), cls)
+
+
+class PZPulseSchema(ABC, metaclass=PZPulseSchemaMeta):
     '''
     Core schema abstract base class
     Every schema needs an interval at minimum. This is the only common attribute.

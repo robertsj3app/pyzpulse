@@ -175,6 +175,18 @@ class Encumbrance:
     icon: str  
 
 @pretty_dataclass(frozen=True)
+class HealthPartLine:
+    '''
+    One line of info about a HealthPart
+    
+    Attributes:
+        t (str): The text of the line
+        c (str): the JS color code of the line
+    '''
+    t: str
+    c: str
+
+@pretty_dataclass(frozen=True)
 class HealthPart:
     '''
     Information about the health of a particular body part.
@@ -195,7 +207,7 @@ class HealthPart:
     idx: int
     health: float
     flags: list[str]
-    lines: list[str]
+    lines: list[HealthPartLine]
     
 @pretty_dataclass(frozen=True)
 class Health:
@@ -318,10 +330,10 @@ class WeaponItem:
     cond: int
     broken: bool
     repaired: int
-    hasHead: bool
-    headCond: int
     dmgMin: float
     dmgMax: float
+    hasHead: bool = False
+    headCond: int = None
 
 @pretty_dataclass(frozen=True)
 class Weapon:
